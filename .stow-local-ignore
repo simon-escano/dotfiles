@@ -1,0 +1,5 @@
+install.sh
+install.log
+pkglist.txt
+.git
+.stow-local-ignore
