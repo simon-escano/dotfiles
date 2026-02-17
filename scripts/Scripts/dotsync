@@ -1,0 +1,37 @@
+#!/bin/bash
+
+dotfiles_dir="$HOME/dotfiles"
+msg="${1:-sync: $(date +'%Y-%m-%d %H:%M')}"
+
+if [ ! -d "$dotfiles_dir/.git" ]; then
+    echo "dotsync: '$dotfiles_dir' is not a git repository"
+    exit 1
+fi
+
+cd "$dotfiles_dir" || exit
+
+# 1. Pull latest changes
+echo "dotsync: fetching changes..."
+if ! git pull origin main --rebase > /dev/null 2>&1; then
+    echo "dotsync: error: could not pull changes (check for conflicts)"
+    exit 1
+fi
+
+# 2. Check for changes
+if [ -z "$(git status --porcelain)" ]; then
+    echo "dotsync: nothing to sync"
+    exit 0
+fi
+
+# 3. Add and Commit
+echo "dotsync: committing changes..."
+git add .
+git commit -m "$msg" > /dev/null
+
+# 4. Push
+if git push origin main > /dev/null 2>&1; then
+    echo "dotsync: sync complete"
+else
+    echo "dotsync: error: failed to push to github"
+    exit 1
+fi

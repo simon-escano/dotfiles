@@ -1,0 +1,30 @@
+#!/bin/bash
+
+dotfiles_dir="$HOME/dotfiles"
+
+if [ $# -eq 0 ]; then
+    echo "dotadd: no app name provided"
+    exit 1
+fi
+
+for app_name in "$@"; do
+    config_dir="$HOME/.config/$app_name"
+
+    if [ ! -d "$config_dir" ]; then
+        echo "dotadd: cannot add '$app_name': no such directory in .config"
+        continue
+    fi
+
+    if [ -d "$dotfiles_dir/$app_name" ]; then
+        echo "dotadd: cannot add '$app_name': already exists in dotfiles"
+        continue
+    fi
+
+    mkdir -p "$dotfiles_dir/$app_name/.config"
+    mv "$config_dir" "$dotfiles_dir/$app_name/.config"
+
+    (
+        cd "$dotfiles_dir" || exit
+        stow "$app_name"
+    )
+done
