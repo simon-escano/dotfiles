@@ -1,7 +1,0 @@
-#!/bin/bash
-# apply-wallpaper <image_path>
-
-IMAGE="$1"
-[[ -z "$IMAGE" || ! -f "$IMAGE" ]] && exit 1
-
-exec swww img "$IMAGE" --transition-type fade --transition-duration 0.8
